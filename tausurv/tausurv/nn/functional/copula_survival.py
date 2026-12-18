@@ -52,6 +52,7 @@ def copula_survival_nll(
     dC_dST = outputs["dC_dST"].abs().clamp(min=eps)
     dC_dSC = outputs["dC_dSC"].abs().clamp(min=eps)
 
+    event_indicator = torch.as_tensor(event_indicator, device=f_T.device)
     is_event = (event_indicator > 0).to(f_T.dtype)
     log_lik = is_event * (torch.log(f_T) + torch.log(dC_dST)) + (1.0 - is_event) * (
         torch.log(f_C) + torch.log(dC_dSC)

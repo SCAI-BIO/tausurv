@@ -44,7 +44,12 @@ import torch.nn.functional as F
 from numpy.typing import ArrayLike, NDArray
 from torch import Tensor, nn
 
-from tausurv.nn._utils import as_model_tensor, as_training_tensors, reset_parameters
+from tausurv.nn._utils import (
+    as_model_tensor,
+    as_numpy,
+    as_training_tensors,
+    reset_parameters,
+)
 from tausurv.nn.checkpoint import CheckpointMixin
 from tausurv.nn.distributions import LogNormal, Weibull
 from tausurv.nn.losses.dsm import DSMLoss
@@ -124,7 +129,7 @@ class DSM(SurvivalPredictor, CheckpointMixin, nn.Module):
     def forward(self, x: Tensor) -> Tensor:
         """Raw ``(n, 3K)`` output. Constraints (softplus/softmax) are
         applied by the loss and predict methods."""
-        return self.head(self.encoder(x))
+        return self.head(self.encoder(as_model_tensor(x, self)))
 
     def _constrained_params(self, raw: Tensor) -> tuple[Tensor, Tensor, Tensor]:
         """Apply per-distribution constraints to the raw forward output.
@@ -217,8 +222,8 @@ class DSM(SurvivalPredictor, CheckpointMixin, nn.Module):
             device=device,
             verbose=verbose,
         )
-        Y = np.asarray(event_time, dtype=np.float64)
-        delta = np.asarray(event_indicator)
+        Y = as_numpy(event_time).astype(np.float64)
+        delta = as_numpy(event_indicator)
         return self.set_time_grid(np.unique(Y[delta > 0]))
 
     def set_time_grid(self, times: ArrayLike) -> "DSM":

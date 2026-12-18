@@ -7,7 +7,7 @@ from typing import Any, Literal
 import numpy as np
 from numpy.typing import ArrayLike, NDArray
 
-from tausurv.linear._checkpoint import _check_model_name
+from tausurv._checkpoint import check_model_name
 from tausurv.predictor import SurvivalPredictor
 
 
@@ -201,7 +201,7 @@ class Coxnet(SurvivalPredictor):
         """Reconstruct a model saved by `save`."""
         path = Path(path)
         config = json.loads((path / "config.json").read_text())
-        _check_model_name(config.pop("model"), cls, path)
+        check_model_name(config.pop("model"), cls, path)
         model = cls(**config)
         sksurv_linear, _ = _import_sksurv()
         from sksurv.functions import StepFunction

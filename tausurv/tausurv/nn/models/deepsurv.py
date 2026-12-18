@@ -10,7 +10,12 @@ import torch
 from numpy.typing import ArrayLike, NDArray
 from torch import Tensor, nn
 
-from tausurv.nn._utils import as_model_tensor, as_training_tensors, reset_parameters
+from tausurv.nn._utils import (
+    as_model_tensor,
+    as_numpy,
+    as_training_tensors,
+    reset_parameters,
+)
 from tausurv.nn.checkpoint import CheckpointMixin
 from tausurv.nn.losses.cox import CoxPHLoss
 from tausurv.nn.modules.mlp import MLP
@@ -97,7 +102,7 @@ class DeepSurv(SurvivalPredictor, CheckpointMixin, nn.Module):
         self._baseline_cumhazard: NDArray[np.float64] | None = None
 
     def forward(self, x: Tensor) -> Tensor:
-        return self.backbone(x).squeeze(-1)
+        return self.backbone(as_model_tensor(x, self)).squeeze(-1)
 
     def fit(
         self,
@@ -174,8 +179,8 @@ class DeepSurv(SurvivalPredictor, CheckpointMixin, nn.Module):
         :attr:`baseline_cumhazard_` (right-continuous step function values),
         enabling all survival-function-based prediction methods.
         """
-        Y = np.asarray(event_time, dtype=np.float64)
-        delta = np.asarray(event_indicator, dtype=np.int8)
+        Y = as_numpy(event_time).astype(np.float64)
+        delta = as_numpy(event_indicator).astype(np.int8)
         X_t = as_model_tensor(X, self)
         was_training = self.training
         self.eval()

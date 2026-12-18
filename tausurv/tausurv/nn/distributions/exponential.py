@@ -20,7 +20,7 @@ class Exponential(SurvivalDistribution):
         return (self.rate,)
 
     def log_pdf(self, t: Tensor) -> Tensor:
-        t = torch.as_tensor(t, dtype=self.rate.dtype)
+        t = torch.as_tensor(t, dtype=self.rate.dtype, device=self.rate.device)
         return torch.where(
             t >= 0,
             torch.log(self.rate) - self.rate * t,
@@ -28,11 +28,11 @@ class Exponential(SurvivalDistribution):
         )
 
     def log_survival(self, t: Tensor) -> Tensor:
-        t = torch.as_tensor(t, dtype=self.rate.dtype)
+        t = torch.as_tensor(t, dtype=self.rate.dtype, device=self.rate.device)
         return torch.where(t >= 0, -self.rate * t, torch.zeros_like(t))
 
     def quantile(self, p: Tensor) -> Tensor:
-        p = torch.as_tensor(p, dtype=self.rate.dtype)
+        p = torch.as_tensor(p, dtype=self.rate.dtype, device=self.rate.device)
         return -torch.log1p(-p) / self.rate
 
     def mean(self) -> Tensor:

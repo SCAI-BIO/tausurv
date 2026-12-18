@@ -12,6 +12,7 @@ from torch import Tensor, nn
 
 from tausurv.nn._utils import (
     as_model_tensor,
+    as_numpy,
     as_training_tensors,
     fit_time_grid,
     pmf_probabilities,
@@ -107,7 +108,7 @@ class DeepHit(CompetingRisksPredictor, CheckpointMixin, nn.Module):
         )
 
     def forward(self, x: Tensor) -> Tensor:
-        logits_flat = self.backbone(x)
+        logits_flat = self.backbone(as_model_tensor(x, self))
         return logits_flat.reshape(-1, self.n_causes, self.n_bins)
 
     def fit(
@@ -159,12 +160,17 @@ class DeepHit(CompetingRisksPredictor, CheckpointMixin, nn.Module):
         reset_parameters(self, seed)
         train = as_training_tensors(self, X, event_time, event_indicator)
         val = as_training_tensors(self, *val_data) if val_data is not None else None
-        fit_time_grid(self, event_time, event_indicator)
+        fit_time_grid(self, as_numpy(event_time), as_numpy(event_indicator))
         time_bins = as_model_tensor(self.times_, self)
         criterion = DeepHitLoss() if loss is None else loss
 
         def loss_fn(logits: Tensor, time: Tensor, indicator: Tensor) -> Tensor:
-            return criterion(logits, time, indicator, time_bins)
+            return criterion(
+                logits,
+                time,
+                indicator,
+                time_bins.to(device=logits.device, dtype=logits.dtype),
+            )
 
         self.history_ = fit(
             self,

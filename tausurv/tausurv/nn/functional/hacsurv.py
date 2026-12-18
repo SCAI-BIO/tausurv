@@ -49,6 +49,7 @@ def hacsurv_nll(
     dC_dS = outputs["dC_dS"].abs().clamp(min=eps)
     n, K = f.shape
 
+    event_indicator = torch.as_tensor(event_indicator, device=f.device)
     is_censored = event_indicator == 0
     log_lik = torch.zeros(n, dtype=f.dtype, device=f.device)
 

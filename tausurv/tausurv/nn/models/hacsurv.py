@@ -236,7 +236,7 @@ class LearnedGenerator(nn.Module):
                 "LearnedGenerator.phi_inv requires a mixing sample; "
                 "call `resample()` first."
             )
-        M = self._M
+        M = self._M.to(device=s.device)
         # log-sum-exp for numerical stability.
         log_exps = -s.unsqueeze(-1) * M
         max_log = log_exps.max(dim=-1, keepdim=True).values
@@ -356,7 +356,9 @@ class HACSurv(CompetingRisksPredictor, CheckpointMixin, nn.Module):
             self.learned_generator.resample()
             return self.learned_generator
         if self._copula_family == "independence":
-            return _ANALYTICAL_COPULAS["independence"]()
+            copula = _ANALYTICAL_COPULAS["independence"]()
+            copula.theta = copula.theta.to(device=self.raw_theta.device)
+            return copula
         return _ANALYTICAL_COPULAS[self._copula_family](self.theta)
 
     def _features(self, X: Tensor) -> Tensor:
@@ -386,6 +388,8 @@ class HACSurv(CompetingRisksPredictor, CheckpointMixin, nn.Module):
             ``joint`` ``(n,)`` — joint survival under the copula.
             ``dC_dS`` ``(n, K)`` — partial derivatives w.r.t. each marginal.
         """
+        X = as_model_tensor(X, self)
+        t = as_model_tensor(t, self)
         t_grad = t.detach().clone().requires_grad_(True)
         z = self._features(X)
         S_list = [self._marginal_S(net, z, t_grad) for net in self.marginal_nets]
