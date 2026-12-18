@@ -64,9 +64,7 @@ class CheckpointMixin:
         state = torch.load(path / "model.pt", weights_only=True)
         model.load_state_dict(state)
         devices = {
-            value.device
-            for value in state.values()
-            if isinstance(value, torch.Tensor)
+            value.device for value in state.values() if isinstance(value, torch.Tensor)
         }
         if len(devices) == 1:
             model = model.to(devices.pop())

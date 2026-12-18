@@ -18,8 +18,10 @@ class LogNormal(SurvivalDistribution):
     """
 
     def __init__(self, mu: Tensor, sigma: Tensor) -> None:
-        _ref = mu if isinstance(mu, Tensor) else (
-            sigma if isinstance(sigma, Tensor) else None
+        _ref = (
+            mu
+            if isinstance(mu, Tensor)
+            else (sigma if isinstance(sigma, Tensor) else None)
         )
         _device = _ref.device if _ref is not None else None
         self.mu = torch.as_tensor(mu, device=_device)

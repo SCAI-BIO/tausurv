@@ -27,9 +27,7 @@ class Independence(ArchimedeanCopula):
     def log_phi_deriv_abs(self, t, k=1):
         if not isinstance(t, Tensor):
             t = torch.as_tensor(t, dtype=torch.float64, device=self.theta.device)
-        lgamma_k = torch.lgamma(
-            torch.tensor(float(k), dtype=t.dtype, device=t.device)
-        )
+        lgamma_k = torch.lgamma(torch.tensor(float(k), dtype=t.dtype, device=t.device))
         return lgamma_k - k * torch.log(t)
 
     def log_phi_inv_deriv_abs(self, s, k=1):

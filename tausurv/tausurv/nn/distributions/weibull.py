@@ -15,8 +15,10 @@ class Weibull(SurvivalDistribution):
     """
 
     def __init__(self, shape: Tensor, scale: Tensor) -> None:
-        _ref = shape if isinstance(shape, Tensor) else (
-            scale if isinstance(scale, Tensor) else None
+        _ref = (
+            shape
+            if isinstance(shape, Tensor)
+            else (scale if isinstance(scale, Tensor) else None)
         )
         _device = _ref.device if _ref is not None else None
         self.shape = torch.as_tensor(shape, device=_device)

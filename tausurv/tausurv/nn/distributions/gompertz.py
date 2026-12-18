@@ -19,8 +19,10 @@ class Gompertz(SurvivalDistribution):
     """
 
     def __init__(self, shape: Tensor, rate: Tensor) -> None:
-        _ref = shape if isinstance(shape, Tensor) else (
-            rate if isinstance(rate, Tensor) else None
+        _ref = (
+            shape
+            if isinstance(shape, Tensor)
+            else (rate if isinstance(rate, Tensor) else None)
         )
         _device = _ref.device if _ref is not None else None
         self.shape = torch.as_tensor(shape, device=_device)
