@@ -57,6 +57,8 @@ def dsm_nll(
     Fully Parametric Survival Regression and Representation Learning for
     Censored Data with Competing Risks. IEEE JBHI 25(8).
     """
+    event_time = torch.as_tensor(event_time, device=predictions.device)
+    event_indicator = torch.as_tensor(event_indicator, device=predictions.device)
     n, three_K = predictions.shape
     if three_K % 3 != 0:
         raise ValueError(f"predictions last dim must be divisible by 3, got {three_K}")

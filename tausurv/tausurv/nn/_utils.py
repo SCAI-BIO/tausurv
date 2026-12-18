@@ -23,8 +23,15 @@ def as_model_tensor(X: ArrayLike, model: nn.Module) -> Tensor:
         t = X
     else:
         t = torch.as_tensor(np.asarray(X, dtype=np.float32))
-    params = list(model.parameters())
-    return t.to(params[0].device) if params else t
+    param = next(model.parameters(), None)
+    return t.to(param.device) if param is not None else t
+
+
+def as_numpy(x: ArrayLike) -> NDArray:
+    """Convert an array-like (including a torch tensor) to a numpy array."""
+    if isinstance(x, Tensor):
+        return x.detach().cpu().numpy()
+    return np.asarray(x)
 
 
 def as_training_tensors(

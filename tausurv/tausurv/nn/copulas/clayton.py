@@ -19,18 +19,15 @@ class Clayton(ArchimedeanCopula):
     theta_range = (1e-8, 100.0)
 
     def phi(self, t):
-        if not isinstance(t, Tensor):
-            t = torch.as_tensor(t, dtype=self.theta.dtype)
+        t = torch.as_tensor(t, dtype=self.theta.dtype, device=self.theta.device)
         return (torch.pow(t, -self.theta) - 1.0) / self.theta
 
     def phi_inv(self, s):
-        if not isinstance(s, Tensor):
-            s = torch.as_tensor(s, dtype=self.theta.dtype)
+        s = torch.as_tensor(s, dtype=self.theta.dtype, device=self.theta.device)
         return torch.pow(1.0 + self.theta * s, -1.0 / self.theta)
 
     def log_phi_deriv_abs(self, t, k=1):
-        if not isinstance(t, Tensor):
-            t = torch.as_tensor(t, dtype=self.theta.dtype)
+        t = torch.as_tensor(t, dtype=self.theta.dtype, device=self.theta.device)
         if k < 1:
             raise ValueError(f"k must be >= 1, got {k}")
         # log |phi^(k)(t)| = sum_{j=1}^{k-1} log(theta + j) - (theta + k) log(t)
@@ -42,8 +39,7 @@ class Clayton(ArchimedeanCopula):
         return log_factor - (self.theta + k) * torch.log(t)
 
     def log_phi_inv_deriv_abs(self, s, k=1):
-        if not isinstance(s, Tensor):
-            s = torch.as_tensor(s, dtype=self.theta.dtype)
+        s = torch.as_tensor(s, dtype=self.theta.dtype, device=self.theta.device)
         if k < 1:
             raise ValueError(f"k must be >= 1, got {k}")
         # log |(phi_inv)^(k)(s)| = sum_{j=0}^{k-1} log(1 + j*theta) - (1/theta + k) log(1 + theta s)
@@ -59,6 +55,9 @@ class Clayton(ArchimedeanCopula):
 
     def tail_dependence(self) -> tuple[Tensor, Tensor]:
         return (
-            torch.pow(torch.tensor(2.0, dtype=self.theta.dtype), -1.0 / self.theta),
-            torch.zeros((), dtype=self.theta.dtype),
+            torch.pow(
+                torch.tensor(2.0, dtype=self.theta.dtype, device=self.theta.device),
+                -1.0 / self.theta,
+            ),
+            torch.zeros((), dtype=self.theta.dtype, device=self.theta.device),
         )

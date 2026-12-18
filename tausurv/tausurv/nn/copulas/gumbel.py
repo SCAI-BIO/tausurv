@@ -17,13 +17,11 @@ class Gumbel(ArchimedeanCopula):
     theta_range = (1.0, 100.0)
 
     def phi(self, t):
-        if not isinstance(t, Tensor):
-            t = torch.as_tensor(t, dtype=self.theta.dtype)
+        t = torch.as_tensor(t, dtype=self.theta.dtype, device=self.theta.device)
         return torch.pow(-torch.log(t), self.theta)
 
     def phi_inv(self, s):
-        if not isinstance(s, Tensor):
-            s = torch.as_tensor(s, dtype=self.theta.dtype)
+        s = torch.as_tensor(s, dtype=self.theta.dtype, device=self.theta.device)
         return torch.exp(-torch.pow(s, 1.0 / self.theta))
 
     def log_phi_deriv_abs(self, t, k=1):
@@ -31,8 +29,7 @@ class Gumbel(ArchimedeanCopula):
             raise NotImplementedError(
                 "Gumbel.log_phi_deriv_abs is implemented for k=1 only."
             )
-        if not isinstance(t, Tensor):
-            t = torch.as_tensor(t, dtype=self.theta.dtype)
+        t = torch.as_tensor(t, dtype=self.theta.dtype, device=self.theta.device)
         return (
             torch.log(self.theta)
             + (self.theta - 1.0) * torch.log(-torch.log(t))
@@ -40,8 +37,7 @@ class Gumbel(ArchimedeanCopula):
         )
 
     def log_phi_inv_deriv_abs(self, s, k=1):
-        if not isinstance(s, Tensor):
-            s = torch.as_tensor(s, dtype=self.theta.dtype)
+        s = torch.as_tensor(s, dtype=self.theta.dtype, device=self.theta.device)
         log_s = torch.log(s)
         w = torch.pow(s, 1.0 / self.theta)
         if k == 1:
@@ -62,7 +58,10 @@ class Gumbel(ArchimedeanCopula):
 
     def tail_dependence(self) -> tuple[Tensor, Tensor]:
         return (
-            torch.zeros((), dtype=self.theta.dtype),
+            torch.zeros((), dtype=self.theta.dtype, device=self.theta.device),
             2.0
-            - torch.pow(torch.tensor(2.0, dtype=self.theta.dtype), 1.0 / self.theta),
+            - torch.pow(
+                torch.tensor(2.0, dtype=self.theta.dtype, device=self.theta.device),
+                1.0 / self.theta,
+            ),
         )

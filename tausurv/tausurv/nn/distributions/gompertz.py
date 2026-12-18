@@ -19,26 +19,30 @@ class Gompertz(SurvivalDistribution):
     """
 
     def __init__(self, shape: Tensor, rate: Tensor) -> None:
-        self.shape = torch.as_tensor(shape)
-        self.rate = torch.as_tensor(rate)
+        _ref = shape if isinstance(shape, Tensor) else (
+            rate if isinstance(rate, Tensor) else None
+        )
+        _device = _ref.device if _ref is not None else None
+        self.shape = torch.as_tensor(shape, device=_device)
+        self.rate = torch.as_tensor(rate, device=_device)
 
     @property
     def _params(self) -> tuple[Tensor, ...]:
         return (self.shape, self.rate)
 
     def log_pdf(self, t: Tensor) -> Tensor:
-        t = torch.as_tensor(t, dtype=self.rate.dtype)
+        t = torch.as_tensor(t, dtype=self.rate.dtype, device=self.rate.device)
         a, b = self.shape, self.rate
         log_p = torch.log(b) + a * t - (b / a) * torch.expm1(a * t)
         return torch.where(t >= 0, log_p, torch.full_like(log_p, float("-inf")))
 
     def log_survival(self, t: Tensor) -> Tensor:
-        t = torch.as_tensor(t, dtype=self.rate.dtype)
+        t = torch.as_tensor(t, dtype=self.rate.dtype, device=self.rate.device)
         a, b = self.shape, self.rate
         return torch.where(t >= 0, -(b / a) * torch.expm1(a * t), torch.zeros_like(t))
 
     def quantile(self, p: Tensor) -> Tensor:
-        p = torch.as_tensor(p, dtype=self.rate.dtype)
+        p = torch.as_tensor(p, dtype=self.rate.dtype, device=self.rate.device)
         a, b = self.shape, self.rate
         return torch.log1p(-(a / b) * torch.log1p(-p)) / a
 

@@ -197,7 +197,9 @@ class CopulaSurv(SurvivalPredictor, CheckpointMixin, nn.Module):
 
     def _make_copula(self) -> ArchimedeanCopula:
         if self._copula_family == "independence":
-            return _COPULA_CLASSES["independence"]()
+            copula = _COPULA_CLASSES["independence"]()
+            copula.theta = copula.theta.to(device=self.raw_theta.device)
+            return copula
         return _COPULA_CLASSES[self._copula_family](self.theta)
 
     def _features(self, X: Tensor) -> Tensor:
@@ -233,6 +235,8 @@ class CopulaSurv(SurvivalPredictor, CheckpointMixin, nn.Module):
             internally so the density-via-autograd path works regardless
             of the caller's choice.
         """
+        X = as_model_tensor(X, self)
+        t = as_model_tensor(t, self)
         # t must participate in the graph with requires_grad for the density.
         t_grad = t.detach().clone().requires_grad_(True)
         z = self._features(X)

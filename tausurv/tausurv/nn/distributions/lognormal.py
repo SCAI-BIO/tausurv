@@ -18,15 +18,19 @@ class LogNormal(SurvivalDistribution):
     """
 
     def __init__(self, mu: Tensor, sigma: Tensor) -> None:
-        self.mu = torch.as_tensor(mu)
-        self.sigma = torch.as_tensor(sigma)
+        _ref = mu if isinstance(mu, Tensor) else (
+            sigma if isinstance(sigma, Tensor) else None
+        )
+        _device = _ref.device if _ref is not None else None
+        self.mu = torch.as_tensor(mu, device=_device)
+        self.sigma = torch.as_tensor(sigma, device=_device)
 
     @property
     def _params(self) -> tuple[Tensor, ...]:
         return (self.mu, self.sigma)
 
     def log_pdf(self, t: Tensor) -> Tensor:
-        t = torch.as_tensor(t, dtype=self.sigma.dtype)
+        t = torch.as_tensor(t, dtype=self.sigma.dtype, device=self.sigma.device)
         log_t = torch.log(t.clamp(min=torch.finfo(t.dtype).tiny))
         z = (log_t - self.mu) / self.sigma
         log_p = (
@@ -35,13 +39,13 @@ class LogNormal(SurvivalDistribution):
         return torch.where(t > 0, log_p, torch.full_like(log_p, float("-inf")))
 
     def log_survival(self, t: Tensor) -> Tensor:
-        t = torch.as_tensor(t, dtype=self.sigma.dtype)
+        t = torch.as_tensor(t, dtype=self.sigma.dtype, device=self.sigma.device)
         log_t = torch.log(t.clamp(min=torch.finfo(t.dtype).tiny))
         z = (log_t - self.mu) / self.sigma
         return torch.where(t > 0, log_ndtr(-z), torch.zeros_like(t))
 
     def quantile(self, p: Tensor) -> Tensor:
-        p = torch.as_tensor(p, dtype=self.sigma.dtype)
+        p = torch.as_tensor(p, dtype=self.sigma.dtype, device=self.sigma.device)
         return torch.exp(self.mu + self.sigma * ndtri(p))
 
     def mean(self) -> Tensor:

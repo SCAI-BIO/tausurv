@@ -41,8 +41,9 @@ def pmf_nll(
         beyond the last edge fall into the final bin.
     reduction : {"mean", "sum", "none"}, default "mean"
     """
-    if not isinstance(time_bins, Tensor):
-        time_bins = torch.as_tensor(time_bins, dtype=logits.dtype, device=logits.device)
+    time_bins = torch.as_tensor(time_bins, dtype=logits.dtype, device=logits.device)
+    event_time = torch.as_tensor(event_time, device=logits.device)
+    event_indicator = torch.as_tensor(event_indicator, device=logits.device)
 
     if logits.dim() == 2:
         logits = logits.unsqueeze(1)

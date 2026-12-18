@@ -33,6 +33,8 @@ def cox_nll(
     """
     if log_risk.dim() == 2:
         log_risk = log_risk.squeeze(-1)
+    event_time = torch.as_tensor(event_time, device=log_risk.device)
+    event_indicator = torch.as_tensor(event_indicator, device=log_risk.device)
 
     order = torch.argsort(event_time, descending=True, stable=True)
     log_risk_s = log_risk[order]

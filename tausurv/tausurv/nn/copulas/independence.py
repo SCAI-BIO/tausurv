@@ -16,36 +16,42 @@ class Independence(ArchimedeanCopula):
 
     def phi(self, t):
         if not isinstance(t, Tensor):
-            t = torch.as_tensor(t, dtype=torch.float64)
+            t = torch.as_tensor(t, dtype=torch.float64, device=self.theta.device)
         return -torch.log(t)
 
     def phi_inv(self, s):
         if not isinstance(s, Tensor):
-            s = torch.as_tensor(s, dtype=torch.float64)
+            s = torch.as_tensor(s, dtype=torch.float64, device=self.theta.device)
         return torch.exp(-s)
 
     def log_phi_deriv_abs(self, t, k=1):
         if not isinstance(t, Tensor):
-            t = torch.as_tensor(t, dtype=torch.float64)
-        return torch.lgamma(torch.tensor(float(k), dtype=t.dtype)) - k * torch.log(t)
+            t = torch.as_tensor(t, dtype=torch.float64, device=self.theta.device)
+        lgamma_k = torch.lgamma(
+            torch.tensor(float(k), dtype=t.dtype, device=t.device)
+        )
+        return lgamma_k - k * torch.log(t)
 
     def log_phi_inv_deriv_abs(self, s, k=1):
         if not isinstance(s, Tensor):
-            s = torch.as_tensor(s, dtype=torch.float64)
+            s = torch.as_tensor(s, dtype=torch.float64, device=self.theta.device)
         return -s
 
     def cdf(self, u):
         if not isinstance(u, Tensor):
-            u = torch.as_tensor(u, dtype=torch.float64)
+            u = torch.as_tensor(u, dtype=torch.float64, device=self.theta.device)
         return torch.prod(u, dim=-1)
 
     def log_pdf(self, u):
         if not isinstance(u, Tensor):
-            u = torch.as_tensor(u, dtype=torch.float64)
+            u = torch.as_tensor(u, dtype=torch.float64, device=self.theta.device)
         return torch.zeros(u.shape[:-1], dtype=u.dtype, device=u.device)
 
     def kendalls_tau(self) -> Tensor:
-        return torch.tensor(0.0)
+        return torch.zeros((), dtype=self.theta.dtype, device=self.theta.device)
 
     def tail_dependence(self) -> tuple[Tensor, Tensor]:
-        return torch.tensor(0.0), torch.tensor(0.0)
+        return (
+            torch.zeros((), dtype=self.theta.dtype, device=self.theta.device),
+            torch.zeros((), dtype=self.theta.dtype, device=self.theta.device),
+        )
