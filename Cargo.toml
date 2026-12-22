@@ -18,13 +18,15 @@ authors = [
 [workspace.dependencies]
 pyo3 = { version = "0.28", features = ["abi3-py312", "extension-module"] }
 numpy = "0.28"
-ndarray = { version = "0.17", features = ["rayon"] }
+ndarray = { version = "0.17", features = ["rayon", "serde"] }
 rayon = "1.10"
 rand = "0.9"
 rand_chacha = "0.9"
 thiserror = "2"
 parking_lot = "0.12"
 smallvec = "1"
+serde = { version = "1", features = ["derive"] }
+postcard = { version = "1", default-features = false, features = ["use-std"] }
 
 divan = "0.1"
 proptest = "1"

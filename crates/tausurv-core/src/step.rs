@@ -4,8 +4,10 @@
 
 use std::cmp::Ordering;
 
+use serde::{Deserialize, Serialize};
+
 /// Default continuity used when evaluating the step function.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Side {
     /// Right-continuous (jumps at grid points are taken at the grid value).
     Right,
@@ -17,7 +19,7 @@ pub enum Side {
 ///
 /// Below `time[0]` the function returns `baseline`; at and above `time[k]` it
 /// returns `value[k]`, with the boundary behaviour controlled by [`Side`].
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct StepFunction {
     time: Vec<f64>,
     value: Vec<f64>,

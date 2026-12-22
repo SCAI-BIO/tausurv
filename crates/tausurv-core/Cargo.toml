@@ -17,6 +17,7 @@ rand.workspace = true
 rand_chacha.workspace = true
 thiserror.workspace = true
 smallvec.workspace = true
+serde.workspace = true
 
 [dev-dependencies]
 divan.workspace = true

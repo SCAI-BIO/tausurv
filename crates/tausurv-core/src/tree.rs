@@ -12,6 +12,7 @@
 use ndarray::{Array2, ArrayView1, ArrayView2};
 use rand::{Rng, SeedableRng};
 use rand_chacha::ChaCha8Rng;
+use serde::{Deserialize, Serialize};
 
 use std::fmt::Debug;
 
@@ -120,7 +121,7 @@ impl Default for TreeConfig {
 }
 
 /// Internal node payload. Private — users see only [`Tree`].
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 enum NodeKind {
     Internal {
         feature: u32,
@@ -140,7 +141,7 @@ enum NodeKind {
 /// - `Tree<()>`: leaves carry nothing — a partition-only tree, the basis
 ///   for gradient/causal forests that predict via forest weights instead
 ///   of per-leaf payloads.
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Tree<L: LeafPayload = StepFunction> {
     nodes: Vec<NodeKind>,
     leaf_payloads: Vec<L>,

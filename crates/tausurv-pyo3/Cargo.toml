@@ -16,3 +16,5 @@ tausurv-core = { path = "../tausurv-core" }
 pyo3.workspace = true
 numpy.workspace = true
 ndarray.workspace = true
+serde.workspace = true
+postcard.workspace = true

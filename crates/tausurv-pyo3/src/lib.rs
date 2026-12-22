@@ -4,14 +4,20 @@
 //! `#[pymodule]` / `#[pyfunction]` / `#[pyclass]` code lives here; the
 //! core crate stays Python-agnostic.
 
+mod state;
+
 use ndarray::{ArrayView2, Axis};
 use numpy::{IntoPyArray, PyArray1, PyArray2, PyReadonlyArray1, PyReadonlyArray2};
 use pyo3::exceptions::PyValueError;
 use pyo3::prelude::*;
+use pyo3::types::{PyBytes, PyType};
 use tausurv_core::{
     Bootstrap, Forest, ForestConfig, GradientCriterion, HonestyMode, LogRankCriterion, MaxFeatures,
     StepFunction, SurvivalData, Tree, TreeConfig,
 };
+
+/// What `__reduce__` returns: the class and the arguments that rebuild the object.
+type Reduced<'py> = (Bound<'py, PyType>, (Bound<'py, PyBytes>,));
 
 #[pyfunction]
 fn version() -> &'static str {
@@ -26,6 +32,19 @@ pub struct PyLogRankSurvivalTree {
 
 #[pymethods]
 impl PyLogRankSurvivalTree {
+    /// Rebuild a fitted model from the bytes `__reduce__` produced.
+    #[new]
+    fn new(state: &[u8]) -> PyResult<Self> {
+        Ok(Self {
+            inner: state::decode(state)?,
+        })
+    }
+
+    fn __reduce__<'py>(&self, py: Python<'py>) -> PyResult<Reduced<'py>> {
+        let state = PyBytes::new(py, &state::encode(&self.inner)?);
+        Ok((py.get_type::<Self>(), (state,)))
+    }
+
     #[getter]
     fn n_features(&self) -> usize {
         self.inner.n_features()
@@ -215,6 +234,19 @@ pub struct PyLogRankSurvivalForest {
 
 #[pymethods]
 impl PyLogRankSurvivalForest {
+    /// Rebuild a fitted model from the bytes `__reduce__` produced.
+    #[new]
+    fn new(state: &[u8]) -> PyResult<Self> {
+        Ok(Self {
+            inner: state::decode(state)?,
+        })
+    }
+
+    fn __reduce__<'py>(&self, py: Python<'py>) -> PyResult<Reduced<'py>> {
+        let state = PyBytes::new(py, &state::encode(&self.inner)?);
+        Ok((py.get_type::<Self>(), (state,)))
+    }
+
     #[getter]
     fn n_trees(&self) -> usize {
         self.inner.n_trees()
@@ -417,6 +449,19 @@ pub struct PyGradientForest {
 
 #[pymethods]
 impl PyGradientForest {
+    /// Rebuild a fitted model from the bytes `__reduce__` produced.
+    #[new]
+    fn new(state: &[u8]) -> PyResult<Self> {
+        Ok(Self {
+            inner: state::decode(state)?,
+        })
+    }
+
+    fn __reduce__<'py>(&self, py: Python<'py>) -> PyResult<Reduced<'py>> {
+        let state = PyBytes::new(py, &state::encode(&self.inner)?);
+        Ok((py.get_type::<Self>(), (state,)))
+    }
+
     #[getter]
     fn n_trees(&self) -> usize {
         self.inner.n_trees()

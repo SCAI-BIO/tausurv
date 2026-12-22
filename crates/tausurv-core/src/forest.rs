@@ -13,6 +13,7 @@ use ndarray::{Array1, Array2, ArrayView1, ArrayView2, Axis};
 use rand::{Rng, RngCore, SeedableRng};
 use rand_chacha::ChaCha8Rng;
 use rayon::prelude::*;
+use serde::{Deserialize, Serialize};
 
 use crate::data::SurvivalData;
 use crate::splits::SplitCriterion;
@@ -69,7 +70,7 @@ impl Default for ForestConfig {
 /// - `Forest<()>`: a partition-only forest, predictions flow through
 ///   [`Forest::forest_weights`] — the foundation for the causal survival
 ///   forest in step 5e.
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Forest<L: LeafPayload = StepFunction> {
     trees: Vec<Tree<L>>,
     n_features: u32,
