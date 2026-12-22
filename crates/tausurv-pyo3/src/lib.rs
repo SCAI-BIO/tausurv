@@ -15,6 +15,9 @@ use tausurv_core::{
     TreeConfig,
 };
 
+/// What `__reduce__` returns: a class's `from_arrays` and its argument.
+type Reduced<'py> = (Bound<'py, PyAny>, (Bound<'py, PyDict>,));
+
 #[pyfunction]
 fn version() -> &'static str {
     tausurv_core::VERSION
@@ -70,6 +73,11 @@ impl PyLogRankSurvivalTree {
         let inner = Tree::<StepFunction>::from_arrays(tree_from_dict(arrays)?)
             .map_err(|e| PyValueError::new_err(e.to_string()))?;
         Ok(PyLogRankSurvivalTree { inner })
+    }
+
+    fn __reduce__<'py>(&self, py: Python<'py>) -> PyResult<Reduced<'py>> {
+        let from_arrays = py.get_type::<Self>().getattr("from_arrays")?;
+        Ok((from_arrays, (self.to_arrays(py)?,)))
     }
 
     /// Predict the cumulative hazard $\hat\Lambda(t \mid x)$ for each row
@@ -269,6 +277,11 @@ impl PyLogRankSurvivalForest {
         let inner = Forest::<StepFunction>::from_arrays(forest_from_dict(arrays)?)
             .map_err(|e| PyValueError::new_err(e.to_string()))?;
         Ok(PyLogRankSurvivalForest { inner })
+    }
+
+    fn __reduce__<'py>(&self, py: Python<'py>) -> PyResult<Reduced<'py>> {
+        let from_arrays = py.get_type::<Self>().getattr("from_arrays")?;
+        Ok((from_arrays, (self.to_arrays(py)?,)))
     }
 
     /// Tree-averaged cumulative hazard $\hat\Lambda(t | x)$ for each row of
@@ -486,6 +499,11 @@ impl PyGradientForest {
         let inner = Forest::<()>::from_arrays(forest_from_dict(arrays)?)
             .map_err(|e| PyValueError::new_err(e.to_string()))?;
         Ok(PyGradientForest { inner })
+    }
+
+    fn __reduce__<'py>(&self, py: Python<'py>) -> PyResult<Reduced<'py>> {
+        let from_arrays = py.get_type::<Self>().getattr("from_arrays")?;
+        Ok((from_arrays, (self.to_arrays(py)?,)))
     }
 
     /// Batched forest weights. Returns `(n_query, n_train)`.
