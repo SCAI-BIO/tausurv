@@ -627,6 +627,22 @@ mod tests {
     }
 
     #[test]
+    fn arrays_round_trip_for_payload_free_forest() {
+        let (x, y, delta) = two_group_data(100);
+        let data = SurvivalData::new(x.view(), &y, &delta);
+        let config = ForestConfig {
+            n_trees: 3,
+            ..ForestConfig::default()
+        };
+        let forest: Forest<()> = Forest::fit(data, &LogRankCriterion, &config, 1);
+        let rebuilt = Forest::<()>::from_arrays(forest.to_arrays()).unwrap();
+        assert_eq!(
+            rebuilt.forest_weights_batch(x.view()),
+            forest.forest_weights_batch(x.view())
+        );
+    }
+
+    #[test]
     fn corrupt_forest_arrays_are_rejected() {
         let (x, y, delta) = two_group_data(100);
         let data = SurvivalData::new(x.view(), &y, &delta);

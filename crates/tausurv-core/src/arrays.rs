@@ -118,6 +118,9 @@ pub struct LeafArrays {
 
 impl LeafArrays {
     pub(crate) fn extend(&mut self, other: &LeafArrays) {
+        if other.offsets.is_empty() {
+            return;
+        }
         if self.offsets.is_empty() {
             self.offsets.push(0);
         }
